@@ -7,7 +7,7 @@ from typing import Optional
 import os
 
 from database import get_db, User, Channel, Post, AIKey, MarketingChannel
-from auth import get_current_user_web
+from auth import get_current_user
 from ai_service import AIService
 from telegram_service import TelegramService
 from marketing_service import MarketingService
@@ -26,12 +26,16 @@ async def home(request: Request):
 
 # Дашборд
 @router.get("/dashboard", response_class=HTMLResponse)
-async def dashboard(request: Request, current_user: User = Depends(get_current_user_web)):
+async def dashboard(request: Request, current_user: User = Depends(get_current_user("cookie"))):
     return templates.TemplateResponse("dashboard.html", {"request": request})
 
 # Страница каналов
 @router.get("/web/channels", response_class=HTMLResponse)
-async def channels_page(request: Request, current_user: User = Depends(get_current_user_web), db: Session = Depends(get_db)):
+async def channels_page(
+    request: Request,
+    current_user: User = Depends(get_current_user("cookie")),
+    db: Session = Depends(get_db),
+):
     channels = db.query(Channel).filter(Channel.owner_id == current_user.id).all()
     return templates.TemplateResponse("channels.html", {
         "request": request,
@@ -40,7 +44,11 @@ async def channels_page(request: Request, current_user: User = Depends(get_curre
 
 # Страница постов
 @router.get("/web/posts", response_class=HTMLResponse)
-async def posts_page(request: Request, current_user: User = Depends(get_current_user_web), db: Session = Depends(get_db)):
+async def posts_page(
+    request: Request,
+    current_user: User = Depends(get_current_user("cookie")),
+    db: Session = Depends(get_db),
+):
     channels = db.query(Channel).filter(Channel.owner_id == current_user.id).all()
     return templates.TemplateResponse("posts.html", {
         "request": request,
@@ -49,7 +57,11 @@ async def posts_page(request: Request, current_user: User = Depends(get_current_
 
 # Страница ИИ генерации
 @router.get("/web/ai", response_class=HTMLResponse)
-async def ai_page(request: Request, current_user: User = Depends(get_current_user_web), db: Session = Depends(get_db)):
+async def ai_page(
+    request: Request,
+    current_user: User = Depends(get_current_user("cookie")),
+    db: Session = Depends(get_db),
+):
     channels = db.query(Channel).filter(Channel.owner_id == current_user.id).all()
     ai_keys = db.query(AIKey).filter(AIKey.owner_id == current_user.id).all()
     return templates.TemplateResponse("ai.html", {
@@ -60,7 +72,11 @@ async def ai_page(request: Request, current_user: User = Depends(get_current_use
 
 # Страница маркетинга
 @router.get("/web/marketing", response_class=HTMLResponse)
-async def marketing_page(request: Request, current_user: User = Depends(get_current_user_web), db: Session = Depends(get_db)):
+async def marketing_page(
+    request: Request,
+    current_user: User = Depends(get_current_user("cookie")),
+    db: Session = Depends(get_db),
+):
     channels = db.query(Channel).filter(Channel.owner_id == current_user.id).all()
     marketing_channels = db.query(MarketingChannel).all()
     return templates.TemplateResponse("marketing.html", {
@@ -71,7 +87,11 @@ async def marketing_page(request: Request, current_user: User = Depends(get_curr
 
 # Страница настроек
 @router.get("/web/settings", response_class=HTMLResponse)
-async def settings_page(request: Request, current_user: User = Depends(get_current_user_web), db: Session = Depends(get_db)):
+async def settings_page(
+    request: Request,
+    current_user: User = Depends(get_current_user("cookie")),
+    db: Session = Depends(get_db),
+):
     ai_keys = db.query(AIKey).filter(AIKey.owner_id == current_user.id).all()
     return templates.TemplateResponse("settings.html", {
         "request": request,
