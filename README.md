@@ -45,7 +45,7 @@ pip install -r requirements.txt
 DATABASE_URL=sqlite:///./telegram_bot.db
 
 # Telegram Bot
-TELEGRAM_BOT_TOKEN=7506934646:AAGHTtznvrI3GQ7lxZMAAyqBRnd2BkvRl2I
+TELEGRAM_BOT_TOKEN=yout_bot_api
 
 # Security
 SECRET_KEY=your_secret_key_here
@@ -182,4 +182,5 @@ MIT License
 ---
 
 **Примечание**: Этот сервис предназначен для управления собственными Telegram каналами. Убедитесь, что у вас есть права на управление каналами, которые вы добавляете в сервис.
+
 
