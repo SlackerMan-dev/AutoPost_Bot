@@ -11,7 +11,7 @@ import shutil
 
 from database import get_db, User, Channel, Post, AIKey, ChannelStatistics, MarketingChannel
 from models import *
-from auth import get_current_user, get_current_user_api, create_access_token, verify_password, get_password_hash
+from auth import get_current_user, create_access_token, verify_password, get_password_hash
 from ai_service import AIService
 from telegram_service import TelegramService
 from marketing_service import MarketingService
@@ -111,7 +111,7 @@ async def login(user: UserLogin, db: Session = Depends(get_db)):
 @app.post("/channels", response_model=ChannelResponse)
 async def create_channel(
     channel: ChannelCreate,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user()),
     db: Session = Depends(get_db)
 ):
     """Добавление нового канала"""
@@ -145,7 +145,7 @@ async def create_channel(
 @app.get("/channels", response_model=List[ChannelResponse])
 async def get_channels(
     request: Request,
-    current_user: User = Depends(get_current_user_api),
+    current_user: User = Depends(get_current_user("cookie")),
     db: Session = Depends(get_db)
 ):
     """Получение списка каналов пользователя"""
@@ -155,7 +155,7 @@ async def get_channels(
 @app.get("/channels/{channel_id}", response_model=ChannelResponse)
 async def get_channel(
     channel_id: int,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user()),
     db: Session = Depends(get_db)
 ):
     """Получение информации о канале"""
@@ -176,7 +176,7 @@ async def get_channel(
 async def update_channel(
     channel_id: int,
     channel_update: ChannelUpdate,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user()),
     db: Session = Depends(get_db)
 ):
     """Обновление информации о канале"""
@@ -203,7 +203,7 @@ async def update_channel(
 @app.delete("/channels/{channel_id}")
 async def delete_channel(
     channel_id: int,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user()),
     db: Session = Depends(get_db)
 ):
     """Удаление канала"""
@@ -233,7 +233,7 @@ async def create_post(
     is_temporary: bool = Form(False),
     temporary_hours: Optional[int] = Form(None),
     scheduled_at: Optional[datetime] = Form(None),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user()),
     db: Session = Depends(get_db)
 ):
     """Создание нового поста"""
@@ -281,7 +281,7 @@ async def create_post(
 @app.get("/channels/{channel_id}/posts", response_model=List[PostResponse])
 async def get_posts(
     channel_id: int,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user()),
     db: Session = Depends(get_db)
 ):
     """Получение постов канала"""
@@ -303,7 +303,7 @@ async def get_posts(
 async def publish_post(
     channel_id: int,
     post_id: int,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user()),
     db: Session = Depends(get_db)
 ):
     """Публикация поста"""
@@ -354,7 +354,7 @@ async def publish_post(
 async def delete_post(
     channel_id: int,
     post_id: int,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user()),
     db: Session = Depends(get_db)
 ):
     """Удаление поста"""
@@ -401,7 +401,7 @@ async def delete_post(
 @app.post("/ai/generate-posts")
 async def generate_posts(
     request: AIGenerationRequest,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user()),
     db: Session = Depends(get_db)
 ):
     """Генерация постов с помощью ИИ"""
@@ -460,7 +460,7 @@ async def get_ai_models(provider: str):
 async def add_ai_key(
     ai_key: AIKeyCreate,
     request: Request,
-    current_user: User = Depends(get_current_user_api),
+    current_user: User = Depends(get_current_user("cookie")),
     db: Session = Depends(get_db)
 ):
     """Добавление API ключа ИИ"""
@@ -493,7 +493,7 @@ async def add_ai_key(
 @app.get("/ai/keys", response_model=List[AIKeyResponse])
 async def get_ai_keys(
     request: Request,
-    current_user: User = Depends(get_current_user_api),
+    current_user: User = Depends(get_current_user("cookie")),
     db: Session = Depends(get_db)
 ):
     """Получение API ключей пользователя"""
@@ -519,7 +519,7 @@ async def update_ai_key(
     key_id: int,
     key_update: AIKeyUpdate,
     request: Request,
-    current_user: User = Depends(get_current_user_api),
+    current_user: User = Depends(get_current_user("cookie")),
     db: Session = Depends(get_db)
 ):
     """Обновление API ключа ИИ"""
@@ -558,7 +558,7 @@ async def update_ai_key(
 async def delete_ai_key(
     key_id: int,
     request: Request,
-    current_user: User = Depends(get_current_user_api),
+    current_user: User = Depends(get_current_user("cookie")),
     db: Session = Depends(get_db)
 ):
     """Удаление API ключа ИИ"""
@@ -582,7 +582,7 @@ async def delete_ai_key(
 async def toggle_ai_key(
     key_id: int,
     request: Request,
-    current_user: User = Depends(get_current_user_api),
+    current_user: User = Depends(get_current_user("cookie")),
     db: Session = Depends(get_db)
 ):
     """Переключение активности API ключа"""
@@ -618,7 +618,7 @@ async def toggle_ai_key(
 @app.get("/channels/{channel_id}/statistics")
 async def get_channel_statistics(
     channel_id: int,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user()),
     db: Session = Depends(get_db)
 ):
     """Получение статистики канала"""
@@ -659,7 +659,7 @@ async def get_channel_statistics(
 # Marketing endpoints
 @app.get("/marketing/channels")
 async def get_marketing_channels(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user()),
     db: Session = Depends(get_db)
 ):
     """Получение каналов для рекламы"""
